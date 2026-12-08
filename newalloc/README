@@ -1,0 +1,9 @@
+NEWALLOC
+
+current functions:
+ - memman(); - equiv. to malloc();
+ - memfree(); - equiv to free();
+
+to make:
+ - memcalloc(); - equiv. to calloc();
+ - memrealloc(); - equiv. to realloc();
