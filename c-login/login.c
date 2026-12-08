@@ -1,6 +1,5 @@
 #include "login.h"
 #include <unistd.h>
-#include <stdbool.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -80,7 +79,6 @@ int loginh_promptLogin(const char *file) {
         printf("CODE ERROR: File not found, unreadable or corrupted.");
         return 0;
     }
-    // Parse the string with cJSON
     unsigned long currentAttemptPwd = loginh_hash_djb2(currentAttemptPwdPlaintext);
 
     const cJSON *hashedPwdForUser = cJSON_GetObjectItemCaseSensitive(root, currentAttemptUser);
