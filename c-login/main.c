@@ -1,5 +1,10 @@
 #include "login.h"
+#include <stdio.h>
 
 int main() {
-    loginh_promptLogin("examplelogin.json");
+    printf("%lu\n", loginh_hash_djb2("password"));
+    if (loginh_promptLogin("examplelogin.json") == 1) {
+        printf("\n\nLogged in\n\n");
+    }
+    return 0;
 }

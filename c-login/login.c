@@ -10,6 +10,7 @@
 
 char currentAttemptUser[256];
 char currentAttemptPwdPlaintext[256];
+char currentAttemptPwdStr[256];
 
 // JSON FILE AS A STRING
 
@@ -64,7 +65,7 @@ int loginh_promptLogin(const char *file) {
     // Open the file
     printf("Please enter your username: \n");
     scanf("%255s",currentAttemptUser);
-    printf("Please enter yout password: \n");
+    printf("Please enter your password: \n");
     scanf("%255s",currentAttemptPwdPlaintext);
     
     // Open json file as str
@@ -77,6 +78,7 @@ int loginh_promptLogin(const char *file) {
     free(json_data);
     if (root == NULL) {
         printf("CODE ERROR: File not found, unreadable or corrupted.");
+        return 0;
     }
     // Parse the string with cJSON
     unsigned long currentAttemptPwd = loginh_hash_djb2(currentAttemptPwdPlaintext);
@@ -92,6 +94,16 @@ int loginh_promptLogin(const char *file) {
 
     // Filtered out invalid usernames
     // Verify currentAttemptPwd == hashedPwdForUser
-    cJSON_Delete(root);
-    return 1;
+
+    // Change types for compatability
+    snprintf(currentAttemptPwdStr, sizeof(currentAttemptPwdStr), "%lu", currentAttemptPwd);
+    if (strcmp(currentAttemptPwdStr, hashedPwdForUser->valuestring) == 0) {
+        printf("Correct password, Logging in...\n");
+        cJSON_Delete(root);
+        return 1;
+    } else {
+        printf("Incorrect Password\n");
+        cJSON_Delete(root);
+        return 0;
+    }
 }
