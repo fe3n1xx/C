@@ -16,5 +16,6 @@ typedef struct Chip8 {
 } Chip8_t;
 
 void chip8_init(Chip8_t *chip8);
-int chip8_load_rom(FILE *filename);
+int chip8_load_rom(Chip8_t *chip8, const char *filename);
+void chip8_cycle(Chip8_t *chip8);
 #endif
