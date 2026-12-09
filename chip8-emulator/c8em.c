@@ -167,6 +167,32 @@ void chip8_cycle(Chip8_t *chip8) {
         case 0xC000:
             chip8->V[X] = (rand() % 256) & NN;
             break;
+        // Case 0xD000 - DXYN - Draw sprite
+        case 0xD000: {
+            // set x,y pos w/ modulo
+            uint8_t x_pos = chip8->V[X] % 64;
+            uint8_t y_pos = chip8->V[Y] % 32;
+            // reset collision flag
+            chip8->V[0xF] =  0;
+            // loop through each vert row of sprite heaight = N
+            for (int row = 0; row < N; row ++) {
+                uint8_t sprite_byte = chip8->memory[chip8->I + row];
+                if (y_pos + row >= 32) break;
+                // loop through each hoz row of sprite
+                for (int col = 0; col < 8; col++) {
+                    if (x_pos + col >= 64) break;
+                    uint8_t sprite_pixel = sprite_byte & (0x80 >> col);
+                    if (sprite_pixel != 0) {
+                        int idx = (y_pos + row) * 64 + (x_pos + col);
+                        // Colission check
+                        if (chip8->gfx[idx] == 1) chip8->V[0xF] = 1;
+                        // XOR pixel to screen
+                        chip8->gfx[idx] ^= 1;
+                    }
+                }
+            }
+            break;
+        }
         // Case 0xE000 - EXNN - Keypad checks
         case 0xE000:
             switch(NN) {
@@ -174,14 +200,14 @@ void chip8_cycle(Chip8_t *chip8) {
                 case 0x9E:
                     if (chip8->keypad[chip8->V[X]] != 0) {
                         chip8->pc += 2;
-                        break;
                     }
+                    break;
                 // 0xE0A1 - EXA1 - Skip if key not pressed
                 case 0xA1:
                     if (chip8->keypad[chip8->V[X]] == 0) {
                         chip8->pc += 2;
-                        break;
                     }
+                    break;
             }
             break;
         // Case 0xF000 - FXNN - Timers, Fonts, Memory
@@ -218,6 +244,7 @@ void chip8_cycle(Chip8_t *chip8) {
                     chip8->memory[chip8->I] = chip8->V[X] / 100;
                     chip8->memory[chip8->I + 1] = (chip8->V[X] / 10) % 10;
                     chip8->memory[chip8->I + 2] = chip8->V[X] % 10;
+                    break;
                 // 0xF055 - FX55 - Register dump
                 case 0x55:
                     for (int i = 0; i <= X; i++) {
