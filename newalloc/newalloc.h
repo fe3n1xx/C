@@ -11,5 +11,7 @@ typedef struct block_header {
 
 void *memman(size_t amt);
 void memfree(void *ptr);
+void *memcalloc(size_t num, size_t size);
+void *memrealloc(void *ptr, size_t new_size);
 
 #endif

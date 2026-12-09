@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <unistd.h>
 #include <stdio.h>
+#include <string.h>
 #include "newalloc.h"
 
 block_header_t *head = NULL;
@@ -74,4 +75,36 @@ void memfree(void *ptr) {
 
     // set header as free
     header->is_free = 1;
+}
+
+void *memcalloc(size_t num, size_t size) {
+    size_t sum = num * size;
+    void *ptr = memman(sum);
+
+    if (ptr == NULL) {
+        printf("MEMCALLOC - Pointer NULL ir diesn't exist\n");
+        return NULL;
+    } 
+
+    memset(ptr, 0, sum);
+    return ptr;
+}
+
+void *memrealloc(void *ptr, size_t new_size) {
+    //
+    if (ptr == NULL) {
+        return memman(new_size);
+    }
+    if (new_size == 0) {
+        memfree(ptr);
+        return NULL;
+    }
+    block_header_t *header = (block_header_t *)ptr - 1;
+    if (header->size >= new_size) {
+        return ptr;
+    }
+    void *new_ptr = memman(new_size);
+    memcpy(new_ptr, ptr, header->size);
+    memfree(ptr);
+    return new_ptr;
 }
