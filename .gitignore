@@ -16,3 +16,5 @@
 cparse/test.*
 # cJSON
 */cJSON.*
+# roms
+*/*.ch8

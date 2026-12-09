@@ -79,6 +79,7 @@ void chip8_cycle(Chip8_t *chip8) {
                 case 0xEE:
                     chip8->sp--;
                     chip8->pc = chip8->stack[chip8->sp];
+                    break;
             }
             break;
         // Case 0x1000 - 1NNN - Jump
@@ -194,43 +195,51 @@ void chip8_cycle(Chip8_t *chip8) {
             break;
         }
         // Case 0xE000 - EXNN - Keypad checks
+        // Case 0xE000 - EXNN - Keypad checks
         case 0xE000:
             switch(NN) {
-                // 0xE09E - EX9E -Skip if key pressed
+                // 0xE09E - EX9E - Skip if key pressed
                 case 0x9E:
-                    if (chip8->keypad[chip8->V[X]] != 0) {
+                    if (chip8->keypad[chip8->V[X] & 0x0F] != 0) {
                         chip8->pc += 2;
                     }
                     break;
                 // 0xE0A1 - EXA1 - Skip if key not pressed
                 case 0xA1:
-                    if (chip8->keypad[chip8->V[X]] == 0) {
+                    if (chip8->keypad[chip8->V[X] & 0x0F] == 0) {
                         chip8->pc += 2;
                     }
                     break;
             }
             break;
+
         // Case 0xF000 - FXNN - Timers, Fonts, Memory
         case 0xF000:
             switch(NN) {
                 // 0xF007 - FX07 - Set delay timer v[x] = dt
                 case 0x07: chip8->V[X] = chip8->delay_timer; break;
-                // 0xF00A - FX08 - Wait for keypress & store the key indx in v[x]
-                case 0x0A: {
-                    int key_pressed = 0;
+            // 0xF00A - FX0A - Wait for keypress & release, then store key index in V[X]
+            case 0x0A: {
+                static int waiting_key = -1;
+                if (waiting_key == -1) {
                     for (int i = 0; i < 16; i++) {
                         if (chip8->keypad[i] != 0) {
-                            chip8->V[X] = i;
-                            key_pressed = 1;
+                            waiting_key = i;
                             break;
                         }
                     }
-                    // if no key pressed rewind pc so it repeats
-                    if (!key_pressed) {
-                        chip8->pc -= 2;
+                    chip8->pc -= 2; // Keep waiting until a key is pressed
+                } else {
+                    if (chip8->keypad[waiting_key] == 0) {
+                        chip8->V[X] = waiting_key;
+                        waiting_key = -1; // Released! Advance to next instruction
+                    } else {
+                        chip8->pc -= 2; // Still holding key down, keep waiting
                     }
-                    break;
                 }
+                break;
+            }
+
                 // 0xF015 - FX15 - Set delay timer dt = v[x]
                 case 0x15: chip8->delay_timer = chip8->V[X]; break;
                 // 0xF018 - FX18 - Set sound timer st = v[x]
