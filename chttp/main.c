@@ -1,0 +1,29 @@
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <unistd.h>
+#include <stdio.h>
+#include "chttp.h"
+
+// Int main
+int main() {
+    // Create server socket
+    int server_fd = socket(AF_INET, SOCK_STREAM, 0);
+    // Socket address
+    struct sockaddr_in addr = {0};
+    // IPV4
+    addr.sin_family = AF_INET;
+    // Listen on localhost or any netwk interface
+    addr.sin_addr.s_addr = INADDR_ANY;
+    // converts 8080 to network byte order
+    addr.sin_port = htons(8080);
+
+    // Prevent addr already in use
+    int opt = 1;
+    setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+
+    // Bind the server
+    bind(server_fd, (struct sockaddr *)&addr, sizeof(addr));
+
+    // Start listening (allow up to 10 queued connections)
+    listen(server_fd, 10);
+}
