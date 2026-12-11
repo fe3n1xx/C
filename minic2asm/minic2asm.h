@@ -27,7 +27,29 @@ typedef struct {
     size_t pos;
 } Lexer;
 
+// nodetype enum
+typedef enum {
+    NODE_INT,
+    NODE_BINOP
+} NodeType;
+
+// ASTNode struct
+typedef struct ASTNode {
+    NodeType type;
+    int value; // used if NODE_INT
+    TokenType op; // used if NODE_BINOP
+    struct ASTNode *left; // l subtree
+    struct ASTNode *right; // r subtree
+} ASTNode;
+
+// parser stuct
+typedef struct {
+    Lexer *lexer;
+    Token current; // holds current lookahead token
+} Parser;
+
 // functions
 Token next_token(Lexer *lexer);
+ASTNode *parse_expr(Parser *parser);
 
 #endif
