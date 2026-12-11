@@ -2,6 +2,7 @@
 #include <netinet/in.h>
 #include <unistd.h>
 #include <stdio.h>
+#include <string.h>
 #include "chttp.h"
 
 // Int main
@@ -26,4 +27,13 @@ int main() {
 
     // Start listening (allow up to 10 queued connections)
     listen(server_fd, 10);
+
+    // Running loop
+    while (1) {
+        // Wait for a client - pauses untill visit localhost:8080 (or the server address)
+        int client_fd = accept(server_fd, NULL, NULL);
+
+        // send to chttp.c
+        handle_client(client_fd);
+    }
 }
