@@ -5,9 +5,22 @@
 #include <string.h>
 #include "chttp.h"
 
+const char *get_mime_type(const char *filepath) {
+    const char *ext = strrchr(filepath, '.');
+    if (ext == NULL) return "text/plain";
+    if (strcmp(ext, ".html") == 0) return "text/html";
+    else if (strcmp(ext, ".css") == 0) return "text/css";
+    else if (strcmp(ext, ".js") == 0) return "application/javascript";
+    else if (strcmp(ext, ".png") == 0) return "image/png";
+    else if (strcmp(ext, ".jpg") == 0 || strcmp(ext, ".jpeg") == 0) return "image/jpeg";
+    else return "application/octet-stream";
+}
+
 void serve_file(int client_fd, const char *filepath, const char *content_type) {
     // Open file in read
     FILE *file = fopen(filepath, "rb");
+    // Get file mime type
+
     if (file == NULL) {
         const char *response =
             "HTTP/1.1 404 Not Found\r\n"
@@ -62,8 +75,9 @@ void handle_client(int client_fd) {
     // Otherwise access public
     else snprintf(filepath, sizeof(filepath), "public%s", path);
 
+    const char *contentType = get_mime_type(filepath);
     // respond to request w/ serve_file
-    serve_file(client_fd, filepath, "text/html");
+    serve_file(client_fd, filepath, contentType);
 
     close(client_fd);
 }

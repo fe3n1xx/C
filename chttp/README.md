@@ -3,5 +3,5 @@ C http server <br>
 <br>
 COMPILE:
 ```
-gcc main.c chttp.c -o server.cx -Wall -Wextra
+gcc main.c chttp.c -o server.cx -Wall -Wextra -lpthread
 ```
