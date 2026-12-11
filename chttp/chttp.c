@@ -34,6 +34,14 @@ void serve_file(int client_fd, const char *filepath, const char *content_type) {
         "\r\n",
         content_type, file_size
     );
+    write(client_fd, header, header_len);
+
+    char chunk[4096];
+    size_t bytes;
+    while ((bytes = fread(chunk, 1, sizeof(chunk), file)) > 0) {
+        write(client_fd, chunk, bytes);
+    }
+    fclose(file);
 }
 
 void handle_client(int client_fd) {
@@ -41,13 +49,21 @@ void handle_client(int client_fd) {
     char buffer[4096] = {0};
     read(client_fd, buffer, sizeof(buffer) - 1);
 
-    //char method[16 = [0]] oops
+    //char method[16 =] oops
     char method[16] = {0};
     char path[256] = {0};
     sscanf(buffer, "%15s %255s", method, path);
+    
+    // change path location to public/
+    char filepath[512]; //filepath buffer
+    if (strstr(path, "..") != NULL) strcpy(filepath, "public/blocked.html");
+    // send no requests to index.html
+    else if (strcmp(path, "/") == 0) strcpy(filepath, "public/index.html");
+    // Otherwise access public
+    else snprintf(filepath, sizeof(filepath), "public%s", path);
 
     // respond to request w/ serve_file
-    serve_file(client_fd, path, "HTTP/1.1");
+    serve_file(client_fd, filepath, "text/html");
 
     close(client_fd);
 }
