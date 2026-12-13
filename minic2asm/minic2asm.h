@@ -51,5 +51,10 @@ typedef struct {
 // functions
 Token next_token(Lexer *lexer);
 ASTNode *parse_expr(Parser *parser);
+ASTNode *new_int_node(int val);
+ASTNode *new_binop_node(TokenType op, ASTNode *left, ASTNode *right);
+void advance(Parser *p);
+ASTNode *parse_factor(Parser *p);
+ASTNode *parse_term(Parser *p);
 
 #endif
